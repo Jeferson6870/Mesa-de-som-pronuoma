@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0f14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Mesa de Som Digital Pro v2 - UM2 / NM-ZY803</title>
+  <style>
+    :root {
+      --bg-chassis: #0b0d12;
+      --bg-panel: #151922;
+      --text-main: #e6ecf5;
+      --text-dim: #7f8ca3;
+      --cyan: #00e5ff;
+      --cyan-glow: rgba(0, 229, 255, 0.45);
+      --amber: #ff9d00;
+      --amber-glow: rgba(255, 157, 0, 0.45);
+      --purple: #d042ff;
+      --purple-glow: rgba(208, 66, 255, 0.45);
+      --green: #00e676;
+      --green-glow: rgba(0, 230, 118, 0.45);
+      --red: #ff2a55;
+      --red-glow: rgba(255, 42, 85, 0.55);
+      --yellow: #ffd600;
+      --yellow-glow: rgba(255, 214, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #1c2230 0%, #0b0d12 75%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      height: 46px;
+      min-height: 46px;
+      background: linear-gradient(180deg, #232936 0%, #131720 100%);
+      border-bottom: 1px solid #000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #00e5ff, #0072ff);
+      color: #05080d;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.6px;
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+    .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #f0f4ff; }
+    .brand-sub { font-size: 10px; color: var(--text-dim); font-weight: 600; letter-spacing: 0.4px; }
+
+    .topbar-controls { display: flex; align-items: center; gap: 8px; }
+    .btn-hw {
+      background: linear-gradient(180deg, #2d3546 0%, #1b202c 100%);
+      border: 1px solid #090b10;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 4px rgba(0,0,0,0.5);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 6px 11px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-hw:active { transform: translateY(1px); }
+    .btn-power.active {
+      background: linear-gradient(180deg, #00c853 0%, #007e33 100%);
+      color: #03150a;
+      border-color: #00e676;
+      box-shadow: 0 0 12px var(--green-glow), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+    .btn-power .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff2a55; box-shadow: 0 0 6px var(--red-glow); }
+    .btn-power.active .dot { background: #b9f6ca; box-shadow: 0 0 8px #ffffff; }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: #0b1118;
+      border: 1px solid #213044;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    /* MAIN CONSOLE */
+    .console-body {
+      flex: 1;
+      display: grid;
+      grid-template-rows: 150px 1fr;
+      gap: 6px;
+      padding: 6px;
+      min-height: 0;
+    }
+
+    /* RTA PANEL */
+    .rta-panel {
+      background: #07090d;
+      border: 2px solid #262e3d;
+      border-radius: 8px;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.95), 0 3px 8px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .rta-header {
+      height: 28px;
+      background: linear-gradient(180deg, #161b26 0%, #0d1017 100%);
+      border-bottom: 1px solid #1f2736;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+    .rta-title { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; color: #a8b7d4; display: flex; align-items: center; gap: 6px; }
+    .rta-tabs { display: flex; gap: 6px; }
+    .rta-tab {
+      background: #141923;
+      border: 1px solid #293245;
+      color: #8c9ab5;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .rta-tab.active[data-src="ch1"] { background: rgba(0,229,255,0.18); border-color: var(--cyan); color: var(--cyan); }
+    .rta-tab.active[data-src="ch2"] { background: rgba(255,157,0,0.18); border-color: var(--amber); color: var(--amber); }
+    .rta-tab.active[data-src="master"] { background: rgba(0,230,118,0.18); border-color: var(--green); color: var(--green); }
+    .rta-canvas-wrap { flex: 1; position: relative; width: 100%; height: 100%; }
+    #rtaCanvas { width: 100%; height: 100%; display: block; }
+
+    /* CHANNEL STRIPS */
+    .mixer-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.05fr 1.9fr 0.95fr;
+      gap: 6px;
+      min-height: 0;
+    }
+    .strip {
+      background: linear-gradient(180deg, #1b212d 0%, #12161e 100%);
+      border: 1px solid #2b3344;
+      border-radius: 8px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 10px rgba(0,0,0,0.55);
+      display: flex;
+      flex-direction: column;
+      padding: 6px;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .strip::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .strip.ch1::before { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+    .strip.ch2::before { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .strip.center::before { background: linear-gradient(90deg, var(--purple), #ff4081); box-shadow: 0 0 10px var(--purple); }
+    .strip.master::before { background: linear-gradient(90deg, var(--green), var(--red)); box-shadow: 0 0 10px var(--green); }
+
+    .strip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 5px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 5px;
+    }
+    .strip-name { font-size: 11px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; }
+    .strip.ch1 .strip-name { color: var(--cyan); }
+    .strip.ch2 .strip-name { color: var(--amber); }
+    .strip.center .strip-name { color: var(--purple); }
+    .strip.master .strip-name { color: var(--green); }
+    .strip-sub { font-size: 9px; color: var(--text-dim); font-weight: 700; }
+
+    /* KNOBS */
+    .knob-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px 2px;
+      padding: 4px 2px;
+      background: rgba(8, 10, 14, 0.45);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+    .knob-box { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 0; cursor: ns-resize; }
+    .knob-label { font-size: 8.5px; font-weight: 800; color: #96a4bd; margin-bottom: 2px; text-transform: uppercase; }
+    .knob-outer {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #3a4459, #151922 70%);
+      border: 2px solid #090b10;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,255,255,0.18);
+      position: relative; display: flex; align-items: center; justify-content: center;
+    }
+    .knob-ring { position: absolute; inset: -3px; border-radius: 50%; border: 2px solid transparent; pointer-events: none; }
+    .ch1 .knob-ring { border-top-color: rgba(0,229,255,0.35); }
+    .ch2 .knob-ring { border-top-color: rgba(255,157,0,0.35); }
+    .knob-dial { width: 100%; height: 100%; border-radius: 50%; position: relative; }
+    .knob-pointer { position: absolute; top: 3px; left: 50%; width: 3px; height: 9px; margin-left: -1.5px; border-radius: 2px; background: #fff; }
+    .ch1 .knob-pointer { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+    .ch2 .knob-pointer { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+    .knob-val { font-size: 8.5px; font-weight: 700; color: #c8d3e6; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* BUTTONS */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px; }
+    .btn-ch {
+      flex: 1; height: 24px;
+      background: linear-gradient(180deg, #252c3b 0%, #161a24 100%);
+      border: 1px solid #090b10; border-radius: 4px;
+      color: #8c9ab5; font-size: 9.5px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-hpf.active { background: linear-gradient(180deg, #00bcd4 0%, #006978 100%); color: #fff; border-color: var(--cyan); }
+    .btn-mute.active { background: linear-gradient(180deg, #ff2a55 0%, #a30025 100%); color: #fff; border-color: #ff6b8b; }
+    .btn-solo.active { background: linear-gradient(180deg, #ffd600 0%, #b29200 100%); color: #111; border-color: #ffe866; }
+
+    .comp-led-wrap {
+      display: flex; align-items: center; gap: 4px; font-size: 8.5px; font-weight: 800; color: #8a97b0;
+      background: #0d1016; border: 1px solid #222938; padding: 0 6px; height: 24px; border-radius: 4px;
+    }
+    .led-dot { width: 7px; height: 7px; border-radius: 50%; background: #2c1e16; border: 1px solid #000; }
+    .led-dot.lit { background: #ff5722; box-shadow: 0 0 7px #ff5722; }
+
+    /* FADER + VU */
+    .fader-section {
+      flex: 1; display: flex; align-items: stretch; justify-content: center; gap: 12px;
+      padding: 6px 8px 4px; background: rgba(6, 8, 12, 0.55); border: 1px solid rgba(255,255,255,0.04); border-radius: 6px; min-height: 0;
+    }
+    .fader-scale { display: flex; flex-direction: column; justify-content: space-between; font-size: 8.5px; font-weight: 700; color: #6c7991; text-align: right; padding: 10px 0; }
+    .fader-track-wrap { position: relative; width: 38px; display: flex; align-items: center; justify-content: center; cursor: ns-resize; }
+    .fader-slot { width: 6px; height: 100%; background: #040507; border-radius: 3px; box-shadow: inset 0 0 4px #000, 0 0 0 1px #242b3a; }
+    .fader-cap {
+      position: absolute; left: 50%; transform: translate(-50%, 50%); width: 36px; height: 28px; border-radius: 4px;
+      background: linear-gradient(180deg, #e3e9f2 0%, #9aa5b8 42%, #4e5869 50%, #c8d2e3 58%, #6d788c 100%);
+      border: 1px solid #090b10; box-shadow: 0 4px 8px rgba(0,0,0,0.85); pointer-events: none;
+    }
+    .fader-cap.master-cap { background: linear-gradient(180deg, #ff5c7c 0%, #d4143c 42%, #6e0319 50%, #ff335c 58%, #9e0b2a 100%); }
+    .fader-db-readout {
+      position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
+      font-size: 9px; font-weight: 800; color: var(--text-main); background: #0b0e14;
+      padding: 1px 5px; border-radius: 3px; border: 1px solid #283142; white-space: nowrap; pointer-events: none;
+    }
+
+    .vu-wrap { display: flex; gap: 4px; height: 100%; padding: 4px 0; }
+    .vu-col { width: 11px; height: 100%; display: flex; flex-direction: column-reverse; justify-content: space-between; gap: 2px; background: #07090d; padding: 2px; border-radius: 3px; border: 1px solid #202634; }
+    .vu-seg { flex: 1; border-radius: 1px; background: #1a202c; }
+    .vu-seg.on-green { background: #00e676; box-shadow: 0 0 5px #00e676; }
+    .vu-seg.on-yellow { background: #ffd600; box-shadow: 0 0 5px #ffd600; }
+    .vu-seg.on-red { background: #ff2a55; box-shadow: 0 0 6px #ff2a55; }
+
+    /* CENTER: GEQ + PRESETS */
+    .geq-grid {
+      flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px;
+      padding: 8px 6px 4px; background: rgba(6, 8, 12, 0.55); border: 1px solid rgba(255,255,255,0.04); border-radius: 6px; min-height: 0;
+    }
+    .geq-band { display: flex; flex-direction: column; align-items: center; height: 100%; min-height: 0; }
+    .geq-val { font-size: 8.5px; font-weight: 800; color: var(--purple); margin-bottom: 4px; }
+    .geq-track-wrap { flex: 1; width: 26px; position: relative; display: flex; align-items: center; justify-content: center; cursor: ns-resize; min-height: 0; }
+    .geq-slot { width: 4px; height: 100%; background: #050608; border-radius: 2px; box-shadow: 0 0 0 1px #273042; position: relative; }
+    .geq-slot::after { content: ""; position: absolute; top: 50%; left: -6px; right: -6px; height: 1px; background: rgba(208,66,255,0.45); }
+    .geq-cap {
+      position: absolute; left: 50%; transform: translate(-50%, 50%); width: 24px; height: 14px; border-radius: 3px;
+      background: linear-gradient(180deg, #e07aff 0%, #9922c9 100%); border: 1px solid #090b10; pointer-events: none;
+    }
+    .geq-freq { font-size: 8.5px; font-weight: 800; color: #9ba8c2; margin-top: 4px; }
+
+    .presets-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 5px; }
+    .btn-preset {
+      background: linear-gradient(180deg, #222938 0%, #141822 100%);
+      border: 1px solid #323c52; border-radius: 5px; color: #c2cde0;
+      font-size: 9.5px; font-weight: 800; padding: 6px 4px; text-align: center; cursor: pointer;
+    }
+    .btn-preset.active {
+      background: linear-gradient(180deg, #b829ff 0%, #6d00a3 100%);
+      color: #fff; border-color: #e599ff; box-shadow: 0 0 10px var(--purple-glow);
+    }
+
+    /* SAVE CONTROLS BAR */
+    .save-bar {
+      display: flex; align-items: center; gap: 5px; margin-top: 5px;
+      background: #0d1016; border: 1px solid #283142; border-radius: 5px; padding: 4px 6px;
+    }
+    .btn-save {
+      background: linear-gradient(180deg, #00c853 0%, #007e33 100%);
+      border: 1px solid #00e676; border-radius: 4px; color: #03150a;
+      font-size: 9.5px; font-weight: 900; padding: 5px 10px; cursor: pointer;
+    }
+    .save-info { font-size: 9px; color: var(--green); font-weight: 700; margin-left: auto; }
+
+    .limiter-box {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0d1016; border: 1px solid #222938; border-radius: 5px;
+      padding: 5px 8px; margin-bottom: 5px; font-size: 9.5px; font-weight: 800; color: #b5c1d6;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #00e676; color: #05140a; font-weight: 900; font-size: 12px;
+      padding: 8px 16px; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,230,118,0.4);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(3,5,8,0.85); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: linear-gradient(180deg, #1b2230 0%, #11151d 100%);
+      border: 1px solid #3a465e; border-radius: 10px; max-width: 720px; width: 100%; max-height: 90vh;
+      overflow-y: auto; padding: 16px 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); color: var(--text-main);
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2c3547; padding-bottom: 8px; margin-bottom: 10px; }
+    .modal-header h2 { font-size: 15px; color: var(--cyan); }
+    .modal-close { background: #272f40; border: 1px solid #3c4861; color: #fff; font-weight: 800; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+    .modal-body { font-size: 12.5px; line-height: 1.5; color: #cdd7e8; display: flex; flex-direction: column; gap: 8px; }
+    .modal-body h3 { font-size: 12.5px; color: var(--amber); margin-top: 4px; }
+    .modal-body ul { padding-left: 18px; }
+    .modal-body code { background: #0a0d12; color: var(--green); padding: 1px 5px; border-radius: 3px; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">DSP PRO v2</div>
+      <div>
+        <div class="brand-title">Mesa Digital UM2 &rarr; Nuoma NM-ZY803</div>
+        <div class="brand-sub">Auto-Save Ativo &bull; Web Audio Baixa Latência &bull; Memória Permanente</div>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <div class="status-pill" id="audioStatus">AGUARDANDO ÁUDIO</div>
+      <button class="btn-hw" id="btnHelp">? Manual / Mic</button>
+      <button class="btn-hw" id="btnFullscreen">&#x26F6; Tela Cheia</button>
+      <button class="btn-hw btn-power" id="btnPower">
+        <span class="dot"></span>
+        <span id="powerText">LIGAR ÁUDIO</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="console-body">
+    <section class="rta-panel">
+      <div class="rta-header">
+        <div class="rta-title"><span>&#9632;</span><span>RTA &mdash; ESPECTRO EM TEMPO REAL + CURVA EQ</span></div>
+        <div class="rta-tabs">
+          <button class="rta-tab" data-src="ch1">CH 1 &bull; VOZ</button>
+          <button class="rta-tab" data-src="ch2">CH 2 &bull; VIOLÃO</button>
+          <button class="rta-tab active" data-src="master">MASTER &bull; ZY803</button>
+        </div>
+      </div>
+      <div class="rta-canvas-wrap"><canvas id="rtaCanvas"></canvas></div>
+    </section>
+
+    <section class="mixer-grid">
+      <!-- CH 1 -->
+      <div class="strip ch1">
+        <div class="strip-header">
+          <div>
+            <div class="strip-name">CH 01 &bull; MICROFONE</div>
+            <div class="strip-sub">IN 1 (ESQ / L) &bull; UM2</div>
+          </div>
+          <div class="strip-sub">XLR</div>
+        </div>
+        <div class="knob-grid" id="knobs-ch1"></div>
+        <div class="toggle-row">
+          <button class="btn-ch btn-hpf" id="hpf-ch1">LCUT 80Hz</button>
+          <div class="comp-led-wrap"><span>COMP</span><span class="led-dot" id="comp-led-ch1"></span></div>
+        </div>
+        <div class="toggle-row">
+          <button class="btn-ch btn-mute" id="mute-ch1">MUTE</button>
+          <button class="btn-ch btn-solo" id="solo-ch1">SOLO</button>
+        </div>
+        <div class="fader-section">
+          <div class="fader-scale"><span>+10</span><span>+5</span><span>0</span><span>-5</span><span>-10</span><span>-20</span><span>-40</span><span>-&infin;</span></div>
+          <div class="fader-track-wrap" data-fader="ch1">
+            <div class="fader-slot"></div>
+            <div class="fader-cap" id="fader-cap-ch1"></div>
+            <div class="fader-db-readout" id="fader-db-ch1">0.0 dB</div>
+          </div>
+          <div class="vu-wrap"><div class="vu-col" id="vu-ch1"></div></div>
+        </div>
+      </div>
+
+      <!-- CH 2 -->
+      <div class="strip ch2">
+        <div class="strip-header">
+          <div>
+            <div class="strip-name">CH 02 &bull; VIOLÃO</div>
+            <div class="strip-sub">IN 2 (DIR / R) &bull; UM2</div>
+          </div>
+          <div class="strip-sub">P10</div>
+        </div>
+        <div class="knob-grid" id="knobs-ch2"></div>
+        <div class="toggle-row">
+          <button class="btn-ch btn-hpf" id="hpf-ch2">LCUT 80Hz</button>
+          <div class="comp-led-wrap"><span>COMP</span><span class="led-dot" id="comp-led-ch2"></span></div>
+        </div>
+        <div class="toggle-row">
+          <button class="btn-ch btn-mute" id="mute-ch2">MUTE</button>
+          <button class="btn-ch btn-solo" id="solo-ch2">SOLO</button>
+        </div>
+        <div class="fader-section">
+          <div class="fader-scale"><span>+10</span><span>+5</span><span>0</span><span>-5</span><span>-10</span><span>-20</span><span>-40</span><span>-&infin;</span></div>
+          <div class="fader-track-wrap" data-fader="ch2">
+            <div class="fader-slot"></div>
+            <div class="fader-cap" id="fader-cap-ch2"></div>
+            <div class="fader-db-readout" id="fader-db-ch2">0.0 dB</div>
+          </div>
+          <div class="vu-wrap"><div class="vu-col" id="vu-ch2"></div></div>
+        </div>
+      </div>
+
+      <!-- CENTER GEQ + PRESETS -->
+      <div class="strip center">
+        <div class="strip-header">
+          <div>
+            <div class="strip-name">EQUALIZADOR GRÁFICO &amp; MEMÓRIA DE PRESETS</div>
+            <div class="strip-sub">8 BANDAS &bull; SALVA AUTOMATICAMENTE NO TABLET</div>
+          </div>
+          <button class="btn-hw" id="btnResetGeq" style="padding:3px 8px; font-size:9px;">ZERAR EQ</button>
+        </div>
+        <div class="geq-grid" id="geqContainer"></div>
+
+        <div class="presets-bar">
+          <button class="btn-preset" data-preset="flat">01. Padrão (Flat)</button>
+          <button class="btn-preset" data-preset="igreja">02. Igreja / Culto</button>
+          <button class="btn-preset" data-preset="vozviolao">03. Voz &amp; Violão</button>
+          <button class="btn-preset" data-preset="antifeedback">04. Cortar Microfonia</button>
+        </div>
+        <div class="save-bar">
+          <button class="btn-save" id="btnSavePreset">&#128190; SALVAR REGULAGEM NO PRESET ATUAL</button>
+          <button class="btn-hw" id="btnRestoreFactory" style="padding:4px 8px; font-size:9px;">Restaurar Fábrica</button>
+          <span class="save-info" id="saveInfo">Memória local pronta</span>
+        </div>
+      </div>
+
+      <!-- MASTER -->
+      <div class="strip master">
+        <div class="strip-header">
+          <div>
+            <div class="strip-name">MAIN OUT</div>
+            <div class="strip-sub">NUOMA NM-ZY803</div>
+          </div>
+          <div class="strip-sub">L / R</div>
+        </div>
+        <div class="limiter-box"><span>LIMITER PROTEÇÃO</span><span class="led-dot" id="limiter-led"></span></div>
+        <div class="toggle-row"><button class="btn-ch btn-mute" id="mute-master">MUTE MASTER</button></div>
+        <div class="fader-section">
+          <div class="fader-scale"><span>+10</span><span>+5</span><span>0</span><span>-5</span><span>-10</span><span>-20</span><span>-40</span><span>-&infin;</span></div>
+          <div class="fader-track-wrap" data-fader="master">
+            <div class="fader-slot"></div>
+            <div class="fader-cap master-cap" id="fader-cap-master"></div>
+            <div class="fader-db-readout" id="fader-db-master">0.0 dB</div>
+          </div>
+          <div class="vu-wrap">
+            <div class="vu-col" id="vu-master-l"></div>
+            <div class="vu-col" id="vu-master-r"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Regulagem salva!</div>
+
+  <!-- HELP MODAL -->
+  <div class="modal-overlay" id="helpModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>? Manual Rápido &amp; Como Liberar o Microfone para Sempre</h2>
+        <button class="modal-close" id="btnCloseHelp">FECHAR</button>
+      </div>
+      <div class="modal-body">
+        <h3>1. Como liberar o Microfone UMA ÚNICA VEZ no Tablet Android</h3>
+        <ul>
+          <li><strong>Use sempre o endereço local fixo:</strong> <code>http://127.0.0.1:8080/mesa-de-som-pro.html</code> (não abra como arquivo solto <code>file://</code>, pois o Chrome esquece a permissão).</li>
+          <li>Na primeira vez que tocar em <strong>LIGAR ÁUDIO</strong>, escolha <strong>"Permitir enquanto estiver usando o app"</strong>.</li>
+          <li><strong>Para travar a permissão no Chrome:</strong> toque no ícone ao lado do endereço (cadeado ou ajustes) &rarr; <strong>Permissões</strong> &rarr; <strong>Microfone</strong> &rarr; <strong>Permitir</strong>.</li>
+          <li><strong>Nas configurações do Android:</strong> Configurações &rarr; Aplicativos &rarr; Chrome &rarr; Permissões &rarr; Microfone &rarr; <strong>Permitir apenas durante o uso do app</strong>.</li>
+          <li>Depois disso, toda vez que abrir a mesa pelo atalho, ela <strong>já tenta ligar o áudio automaticamente</strong> sem pedir permissão novamente.</li>
+        </ul>
+        <h3>2. Como Salvar seus Presets e Regulagens</h3>
+        <ul>
+          <li><strong>Auto-Save:</strong> qualquer giro de knob, fader ou EQ é salvo automaticamente no tablet e volta igual quando você reabrir o app.</li>
+          <li><strong>Salvar no Preset:</strong> escolha um dos 4 botões (ex: <em>02. Igreja / Culto</em>), faça sua regulagem e toque em <strong>SALVAR REGULAGEM NO PRESET ATUAL</strong>.</li>
+          <li><strong>Duplo toque:</strong> dar dois toques rápidos em qualquer knob ou fader zera ele para o valor padrão.</li>
+        </ul>
+        <h3>3. Ligação dos Cabos</h3>
+        <ul>
+          <li><strong>Microfone:</strong> entrada <code>MIC/LINE 1</code> da Behringer UM2 (Canal 01).</li>
+          <li><strong>Violão:</strong> entrada <code>INST 2</code> da Behringer UM2 (Canal 02).</li>
+          <li><strong>Caixa Nuoma NM-ZY803:</strong> saídas <code>RCA L/R</code> da UM2 na entrada auxiliar da caixa. Deixe o botão <strong>DIRECT MONITOR</strong> da UM2 desligado.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY_STATE = "mesa_um2_last_state_v2";
+      const STORAGE_KEY_PRESETS = "mesa_um2_custom_presets_v2";
+      const GEQ_FREQS = [63, 160, 400, 1000, 2500, 5000, 8000, 12000];
+      const GEQ_LABELS = ["63", "160", "400", "1k", "2.5k", "5k", "8k", "12k"];
+      const VU_SEGS = 14;
+
+      const KNOB_DEFS = [
+        { key: "gain",   label: "TRIM",  min: 0,   max: 2.5, def: 1.0, fmt: v => `${(20*Math.log10(Math.max(0.01,v))).toFixed(0)}dB` },
+        { key: "pan",    label: "PAN",   min: -1,  max: 1,   def: 0,   fmt: v => Math.abs(v) < 0.05 ? "C" : (v < 0 ? `L${Math.round(-v*100)}` : `R${Math.round(v*100)}`) },
+        { key: "comp",   label: "COMP",  min: 0,   max: 1,   def: 0.2, fmt: v => `${Math.round(v*100)}%` },
+        { key: "reverb", label: "REV",   min: 0,   max: 1,   def: 0.15,fmt: v => `${Math.round(v*100)}%` },
+        { key: "high",   label: "8kHz",  min: -12, max: 12,  def: 0,   fmt: v => `${v>0?'+':''}${v.toFixed(0)}` },
+        { key: "himid",  label: "3kHz",  min: -12, max: 12,  def: 0,   fmt: v => `${v>0?'+':''}${v.toFixed(0)}` },
+        { key: "lomid",  label: "500Hz", min: -12, max: 12,  def: 0,   fmt: v => `${v>0?'+':''}${v.toFixed(0)}` },
+        { key: "low",    label: "100Hz", min: -12, max: 12,  def: 0,   fmt: v => `${v>0?'+':''}${v.toFixed(0)}` },
+        { key: "delay",  label: "DELAY", min: 0,   max: 0.7, def: 0,   fmt: v => `${Math.round((v/0.7)*100)}%` }
+      ];
+
+      const FACTORY_PRESETS = {
+        flat: {
+          ch1: { hpf: false, high: 0, himid: 0, lomid: 0, low: 0, comp: 0.2, reverb: 0.1, delay: 0, gain: 1.0, pan: 0, fader: 0.78 },
+          ch2: { hpf: false, high: 0, himid: 0, lomid: 0, low: 0, comp: 0.15, reverb: 0.1, delay: 0, gain: 1.0, pan: 0, fader: 0.78 },
+          master: { fader: 0.78 },
+          geq: [0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        igreja: {
+          ch1: { hpf: true, high: 3, himid: 2, lomid: -3, low: -2, comp: 0.55, reverb: 0.45, delay: 0.22, gain: 1.15, pan: 0, fader: 0.78 },
+          ch2: { hpf: true, high: 2, himid: 1, lomid: -2, low: 1, comp: 0.35, reverb: 0.35, delay: 0.12, gain: 1.05, pan: 0, fader: 0.78 },
+          master: { fader: 0.78 },
+          geq: [-2, -1, -2, 0, 2, 3, 2, 1]
+        },
+        vozviolao: {
+          ch1: { hpf: true, high: 4, himid: 3, lomid: -2, low: -1, comp: 0.45, reverb: 0.28, delay: 0.14, gain: 1.1, pan: 0, fader: 0.78 },
+          ch2: { hpf: true, high: 3, himid: -1, lomid: -3, low: 2, comp: 0.4, reverb: 0.25, delay: 0.08, gain: 1.0, pan: 0, fader: 0.78 },
+          master: { fader: 0.78 },
+          geq: [1, 0, -1, 0, 1, 2, 2, 1]
+        },
+        antifeedback: {
+          ch1: { hpf: true, high: -1, himid: -4, lomid: -3, low: -4, comp: 0.65, reverb: 0.08, delay: 0, gain: 0.95, pan: 0, fader: 0.78 },
+          ch2: { hpf: true, high: -1, himid: -2, lomid: -4, low: -3, comp: 0.5, reverb: 0.08, delay: 0, gain: 0.95, pan: 0, fader: 0.78 },
+          master: { fader: 0.78 },
+          geq: [-6, -3, -4, -3, -5, -4, -2, -2]
+        }
+      };
+
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+
+      let presets = clone(FACTORY_PRESETS);
+      try {
+        const savedP = localStorage.getItem(STORAGE_KEY_PRESETS);
+        if (savedP) presets = { ...clone(FACTORY_PRESETS), ...JSON.parse(savedP) };
+      } catch {}
+
+      const state = {
+        audioOn: false,
+        activePreset: "flat",
+        rtaSource: "master",
+        ch1: { gain: 1.0, pan: 0, comp: 0.2, reverb: 0.15, delay: 0, high: 0, himid: 0, lomid: 0, low: 0, hpf: false, mute: false, solo: false, fader: 0.78 },
+        ch2: { gain: 1.0, pan: 0, comp: 0.2, reverb: 0.15, delay: 0, high: 0, himid: 0, lomid: 0, low: 0, hpf: false, mute: false, solo: false, fader: 0.78 },
+        master: { fader: 0.78, mute: false },
+        geq: [0, 0, 0, 0, 0, 0, 0, 0]
+      };
+
+      try {
+        const savedS = localStorage.getItem(STORAGE_KEY_STATE);
+        if (savedS) {
+          const parsed = JSON.parse(savedS);
+          state.activePreset = parsed.activePreset || "flat";
+          state.ch1 = { ...state.ch1, ...parsed.ch1, mute: false, solo: false };
+          state.ch2 = { ...state.ch2, ...parsed.ch2, mute: false, solo: false };
+          state.master = { ...state.master, ...parsed.master, mute: false };
+          if (Array.isArray(parsed.geq) && parsed.geq.length === 8) state.geq = parsed.geq;
+        }
+      } catch {}
+
+      let saveTimer = null;
+      function autoSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          try {
+            localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify({
+              activePreset: state.activePreset,
+              ch1: state.ch1,
+              ch2: state.ch2,
+              master: state.master,
+              geq: state.geq
+            }));
+            document.getElementById("saveInfo").textContent = "Auto-salvo agora";
+          } catch {}
+        }, 250);
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 1800);
+      }
+
+      let ctx = null, streamRef = null, nodes = {};
+
+      const faderToDb = (v) => v <= 0.005 ? -60 : (v >= 0.78 ? ((v - 0.78) / 0.22) * 10 : -60 * Math.pow(1 - (v / 0.78), 1.8));
+      const dbToGain = (db) => db <= -59 ? 0 : Math.pow(10, db / 20);
+
+      function buildKnobs(ch) {
+        const container = document.getElementById(`knobs-${ch}`);
+        container.innerHTML = "";
+        KNOB_DEFS.forEach(def => {
+          const box = document.createElement("div");
+          box.className = "knob-box";
+          box.innerHTML = `
+            <div class="knob-label">${def.label}</div>
+            <div class="knob-outer"><div class="knob-ring"></div><div class="knob-dial" id="knob-dial-${ch}-${def.key}"><div class="knob-pointer"></div></div></div>
+            <div class="knob-val" id="knob-val-${ch}-${def.key}">${def.fmt(state[ch][def.key])}</div>
+          `;
+          let dragging = false, startY = 0, startVal = 0;
+          const onMove = (e) => {
+            if (!dragging) return;
+            const y = e.touches ? e.touches[0].clientY : e.clientY;
+            const delta = (startY - y) / 110;
+            state[ch][def.key] = Math.max(def.min, Math.min(def.max, startVal + delta * (def.max - def.min)));
+            updateKnobVisual(ch, def.key);
+            applyAudioParam(ch, def.key);
+            autoSave();
+          };
+          const onUp = () => {
+            dragging = false;
+            window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp);
+            window.removeEventListener("touchmove", onMove); window.removeEventListener("touchend", onUp);
+          };
+          const onDown = (e) => {
+            e.preventDefault(); dragging = true;
+            startY = e.touches ? e.touches[0].clientY : e.clientY;
+            startVal = state[ch][def.key];
+            window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onUp);
+            window.addEventListener("touchmove", onMove, { passive: false }); window.addEventListener("touchend", onUp);
+          };
+          box.addEventListener("mousedown", onDown);
+          box.addEventListener("touchstart", onDown, { passive: false });
+          box.addEventListener("dblclick", () => {
+            state[ch][def.key] = def.def;
+            updateKnobVisual(ch, def.key);
+            applyAudioParam(ch, def.key);
+            autoSave();
+          });
+          container.appendChild(box);
+          updateKnobVisual(ch, def.key);
+        });
+      }
+
+      function updateKnobVisual(ch, key) {
+        const def = KNOB_DEFS.find(d => d.key === key);
+        const val = state[ch][key];
+        const norm = (val - def.min) / (def.max - def.min);
+        const dial = document.getElementById(`knob-dial-${ch}-${key}`);
+        const lbl = document.getElementById(`knob-val-${ch}-${key}`);
+        if (dial) dial.style.transform = `rotate(${-135 + norm * 270}deg)`;
+        if (lbl) lbl.textContent = def.fmt(val);
+      }
+
+      function buildVu(id) {
+        const col = document.getElementById(id);
+        col.innerHTML = "";
+        for (let i = 0; i < VU_SEGS; i++) {
+          const seg = document.createElement("div");
+          seg.className = "vu-seg";
+          col.appendChild(seg);
+        }
+      }
+
+      function updateVu(id, level) {
+        const col = document.getElementById(id);
+        if (!col) return;
+        const activeCount = Math.min(VU_SEGS, Math.round(level * VU_SEGS));
+        for (let i = 0; i < VU_SEGS; i++) {
+          const seg = col.children[i];
+          seg.className = "vu-seg";
+          if (i < activeCount) seg.classList.add(i >= 11 ? "on-red" : (i >= 8 ? "on-yellow" : "on-green"));
+        }
+      }
+
+      function buildGeq() {
+        const wrap = document.getElementById("geqContainer");
+        wrap.innerHTML = "";
+        GEQ_FREQS.forEach((f, idx) => {
+          const band = document.createElement("div");
+          band.className = "geq-band";
+          band.innerHTML = `
+            <div class="geq-val" id="geq-val-${idx}">0dB</div>
+            <div class="geq-track-wrap"><div class="geq-slot"></div><div class="geq-cap" id="geq-cap-${idx}"></div></div>
+            <div class="geq-freq">${GEQ_LABELS[idx]}</div>
+          `;
+          wrap.appendChild(band);
+          const track = band.querySelector(".geq-track-wrap");
+          const setFromEvent = (e) => {
+            const rect = track.getBoundingClientRect();
+            const y = e.touches ? e.touches[0].clientY : e.clientY;
+            const norm = Math.max(0, Math.min(1, 1 - (y - rect.top) / rect.height));
+            const db = Math.round((norm * 24 - 12) * 2) / 2;
+            state.geq[idx] = db;
+            updateGeqVisual(idx);
+            if (nodes.geq && nodes.geq[idx]) nodes.geq[idx].gain.setTargetAtTime(db, ctx.currentTime, 0.02);
+            autoSave();
+          };
+          let dragging = false;
+          const onMove = (e) => { if (dragging) setFromEvent(e); };
+          const onUp = () => {
+            dragging = false;
+            window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp);
+            window.removeEventListener("touchmove", onMove); window.removeEventListener("touchend", onUp);
+          };
+          const onDown = (e) => {
+            e.preventDefault(); dragging = true; setFromEvent(e);
+            window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onUp);
+            window.addEventListener("touchmove", onMove, { passive: false }); window.addEventListener("touchend", onUp);
+          };
+          track.addEventListener("mousedown", onDown);
+          track.addEventListener("touchstart", onDown, { passive: false });
+          track.addEventListener("dblclick", () => {
+            state.geq[idx] = 0; updateGeqVisual(idx);
+            if (nodes.geq && nodes.geq[idx]) nodes.geq[idx].gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+            autoSave();
+          });
+          updateGeqVisual(idx);
+        });
+      }
+
+      function updateGeqVisual(idx) {
+        const db = state.geq[idx];
+        const norm = (db + 12) / 24;
+        const cap = document.getElementById(`geq-cap-${idx}`);
+        const val = document.getElementById(`geq-val-${idx}`);
+        if (cap) cap.style.bottom = `${Math.max(5, Math.min(95, norm * 100))}%`;
+        if (val) val.textContent = `${db > 0 ? "+" : ""}${db.toFixed(0)}dB`;
+      }
+
+      function setupFader(id) {
+        const wrap = document.querySelector(`[data-fader="${id}"]`);
+        const updateFromEvent = (e) => {
+          const rect = wrap.getBoundingClientRect();
+          const y = e.touches ? e.touches[0].clientY : e.clientY;
+          state[id].fader = Math.max(0, Math.min(1, 1 - (y - rect.top) / rect.height));
+          updateFaderVisual(id);
+          applyRoutingGains();
+          autoSave();
+        };
+        let dragging = false;
+        const onMove = (e) => { if (dragging) updateFromEvent(e); };
+        const onUp = () => {
+          dragging = false;
+          window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp);
+          window.removeEventListener("touchmove", onMove); window.removeEventListener("touchend", onUp);
+        };
+        const onDown = (e) => {
+          e.preventDefault(); dragging = true; updateFromEvent(e);
+          window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onUp);
+          window.addEventListener("touchmove", onMove, { passive: false }); window.addEventListener("touchend", onUp);
+        };
+        wrap.addEventListener("mousedown", onDown);
+        wrap.addEventListener("touchstart", onDown, { passive: false });
+        wrap.addEventListener("dblclick", () => {
+          state[id].fader = 0.78; updateFaderVisual(id); applyRoutingGains(); autoSave();
+        });
+        updateFaderVisual(id);
+      }
+
+      function updateFaderVisual(id) {
+        const norm = state[id].fader;
+        const cap = document.getElementById(`fader-cap-${id}`);
+        const dbEl = document.getElementById(`fader-db-${id}`);
+        const db = faderToDb(norm);
+        if (cap) cap.style.bottom = `${Math.max(8, Math.min(92, norm * 100))}%`;
+        if (dbEl) dbEl.textContent = db <= -59 ? "-∞ dB" : `${db > 0 ? "+" : ""}${db.toFixed(1)} dB`;
+      }
+
+      function createReverbImpulse(audioCtx, duration = 2.2, decay = 2.5) {
+        const rate = audioCtx.sampleRate, len = Math.floor(rate * duration);
+        const impulse = audioCtx.createBuffer(2, len, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
+        return impulse;
+      }
+
+      function buildChannelNodes(audioCtx, destination, reverbSend, delaySend) {
+        const gain = audioCtx.createGain();
+        const hpf = audioCtx.createBiquadFilter(); hpf.type = "highpass"; hpf.frequency.value = 80;
+        const low = audioCtx.createBiquadFilter(); low.type = "lowshelf"; low.frequency.value = 100;
+        const lomid = audioCtx.createBiquadFilter(); lomid.type = "peaking"; lomid.frequency.value = 500; lomid.Q.value = 1.2;
+        const himid = audioCtx.createBiquadFilter(); himid.type = "peaking"; himid.frequency.value = 3000; himid.Q.value = 1.2;
+        const high = audioCtx.createBiquadFilter(); high.type = "highshelf"; high.frequency.value = 8000;
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.12;
+        const pan = audioCtx.createStereoPanner();
+        const fader = audioCtx.createGain(), revGain = audioCtx.createGain(), delGain = audioCtx.createGain();
+        const analyser = audioCtx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.78;
+        gain.connect(hpf); hpf.connect(low); low.connect(lomid); lomid.connect(himid); himid.connect(high);
+        high.connect(comp); comp.connect(pan); pan.connect(fader); fader.connect(analyser); analyser.connect(destination);
+        fader.connect(revGain); revGain.connect(reverbSend);
+        fader.connect(delGain); delGain.connect(delaySend);
+        return { gain, hpf, low, lomid, himid, high, comp, pan, fader, revGain, delGain, analyser };
+      }
+
+      async function startAudio(silent = false) {
+        try {
+          if (!silent && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+          ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+          if (ctx.state === "suspended") await ctx.resume();
+          streamRef = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } }
+          });
+          const src = ctx.createMediaStreamSource(streamRef);
+          const splitter = ctx.createChannelSplitter(2);
+          src.connect(splitter);
+
+          const reverb = ctx.createConvolver(); reverb.buffer = createReverbImpulse(ctx);
+          const reverbMaster = ctx.createGain(); reverbMaster.gain.value = 0.55;
+          reverb.connect(reverbMaster);
+
+          const delay = ctx.createDelay(1.0); delay.delayTime.value = 0.34;
+          const delayFb = ctx.createGain(); delayFb.gain.value = 0.32;
+          const delayMaster = ctx.createGain(); delayMaster.gain.value = 0.45;
+          delay.connect(delayFb); delayFb.connect(delay); delay.connect(delayMaster);
+
+          const masterSum = ctx.createGain();
+          reverbMaster.connect(masterSum); delayMaster.connect(masterSum);
+
+          const geqNodes = GEQ_FREQS.map((freq, i) => {
+            const f = ctx.createBiquadFilter(); f.type = "peaking"; f.frequency.value = freq; f.Q.value = 1.6; f.gain.value = state.geq[i]; return f;
+          });
+          masterSum.connect(geqNodes[0]);
+          for (let i = 0; i < geqNodes.length - 1; i++) geqNodes[i].connect(geqNodes[i + 1]);
+
+          const limiter = ctx.createDynamicsCompressor();
+          limiter.threshold.value = -1.5; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.08;
+          const masterFader = ctx.createGain();
+          const masterAnalyser = ctx.createAnalyser(); masterAnalyser.fftSize = 256; masterAnalyser.smoothingTimeConstant = 0.78;
+          const masterSplit = ctx.createChannelSplitter(2);
+          const masterAnaL = ctx.createAnalyser(); const masterAnaR = ctx.createAnalyser();
+          masterAnaL.fftSize = 128; masterAnaR.fftSize = 128;
+
+          geqNodes[geqNodes.length - 1].connect(limiter); limiter.connect(masterFader);
+          masterFader.connect(masterAnalyser); masterFader.connect(masterSplit);
+          masterSplit.connect(masterAnaL, 0); masterSplit.connect(masterAnaR, 1);
+          masterAnalyser.connect(ctx.destination);
+
+          const ch1 = buildChannelNodes(ctx, masterSum, reverb, delay);
+          const ch2 = buildChannelNodes(ctx, masterSum, reverb, delay);
+          splitter.connect(ch1.gain, 0); splitter.connect(ch2.gain, 1);
+
+          nodes = { ch1, ch2, geq: geqNodes, limiter, masterFader, masterAnalyser, masterAnaL, masterAnaR };
+          state.audioOn = true;
+          ["ch1", "ch2"].forEach(ch => { KNOB_DEFS.forEach(d => applyAudioParam(ch, d.key)); applyHpf(ch); });
+          applyRoutingGains();
+
+          document.getElementById("btnPower").classList.add("active");
+          document.getElementById("powerText").textContent = "ÁUDIO ATIVO";
+          document.getElementById("audioStatus").textContent = `ONLINE ${Math.round(ctx.sampleRate/1000)}kHz`;
+          document.getElementById("audioStatus").style.color = "var(--green)";
+        } catch (err) {
+          if (!silent) alert("Autorize o microfone no navegador. Veja o botão '? Manual / Mic' para deixar liberado para sempre.\n\n" + err.message);
+        }
+      }
+
+      function stopAudio() {
+        if (streamRef) streamRef.getTracks().forEach(t => t.stop());
+        if (ctx) ctx.close();
+        ctx = null; streamRef = null; nodes = {}; state.audioOn = false;
+        document.getElementById("btnPower").classList.remove("active");
+        document.getElementById("powerText").textContent = "LIGAR ÁUDIO";
+        document.getElementById("audioStatus").textContent = "AGUARDANDO ÁUDIO";
+        document.getElementById("audioStatus").style.color = "var(--cyan)";
+      }
+
+      function applyAudioParam(ch, key) {
+        if (!ctx || !nodes[ch]) return;
+        const n = nodes[ch], v = state[ch][key], t = ctx.currentTime;
+        if (key === "gain") n.gain.gain.setTargetAtTime(v, t, 0.02);
+        else if (key === "pan") n.pan.pan.setTargetAtTime(v, t, 0.02);
+        else if (key === "high") n.high.gain.setTargetAtTime(v, t, 0.02);
+        else if (key === "himid") n.himid.gain.setTargetAtTime(v, t, 0.02);
+        else if (key === "lomid") n.lomid.gain.setTargetAtTime(v, t, 0.02);
+        else if (key === "low") n.low.gain.setTargetAtTime(v, t, 0.02);
+        else if (key === "reverb") n.revGain.gain.setTargetAtTime(v, t, 0.02);
+        else if (key === "delay") n.delGain.gain.setTargetAtTime(v, t, 0.02);
+        else if (key === "comp") {
+          n.comp.threshold.setTargetAtTime(-4 - v * 32, t, 0.02);
+          n.comp.ratio.setTargetAtTime(1 + v * 11, t, 0.02);
+        }
+      }
+
+      function applyHpf(ch) {
+        if (!ctx || !nodes[ch]) return;
+        nodes[ch].hpf.frequency.setTargetAtTime(state[ch].hpf ? 80 : 12, ctx.currentTime, 0.02);
+      }
+
+      function applyRoutingGains() {
+        if (!ctx || !nodes.ch1) return;
+        const anySolo = state.ch1.solo || state.ch2.solo;
+        ["ch1", "ch2"].forEach(ch => {
+          const muted = state[ch].mute || (anySolo && !state[ch].solo);
+          nodes[ch].fader.gain.setTargetAtTime(muted ? 0 : dbToGain(faderToDb(state[ch].fader)), ctx.currentTime, 0.015);
+        });
+        nodes.masterFader.gain.setTargetAtTime(state.master.mute ? 0 : dbToGain(faderToDb(state.master.fader)), ctx.currentTime, 0.015);
+      }
+
+      function syncPresetButtons() {
+        document.querySelectorAll(".btn-preset").forEach(b => b.classList.toggle("active", b.dataset.preset === state.activePreset));
+      }
+
+      function loadPreset(name) {
+        const p = presets[name];
+        if (!p) return;
+        state.activePreset = name;
+        ["ch1", "ch2"].forEach(ch => {
+          Object.keys(p[ch]).forEach(k => {
+            state[ch][k] = p[ch][k];
+            if (k === "hpf") {
+              document.getElementById(`hpf-${ch}`).classList.toggle("active", state[ch].hpf);
+              applyHpf(ch);
+            } else if (k === "fader") {
+              updateFaderVisual(ch);
+            } else {
+              updateKnobVisual(ch, k);
+              applyAudioParam(ch, k);
+            }
+          });
+        });
+        if (p.master && typeof p.master.fader === "number") {
+          state.master.fader = p.master.fader;
+          updateFaderVisual("master");
+        }
+        p.geq.forEach((db, i) => {
+          state.geq[i] = db;
+          updateGeqVisual(i);
+          if (nodes.geq && nodes.geq[i]) nodes.geq[i].gain.setTargetAtTime(db, ctx.currentTime, 0.02);
+        });
+        applyRoutingGains();
+        syncPresetButtons();
+        autoSave();
+      }
+
+      function saveCurrentToActivePreset() {
+        const name = state.activePreset || "flat";
+        presets[name] = {
+          ch1: clone(state.ch1),
+          ch2: clone(state.ch2),
+          master: { fader: state.master.fader },
+          geq: clone(state.geq)
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(presets));
+          autoSave();
+          showToast(`Regulagem salva no Preset "${name.toUpperCase()}"!`);
+        } catch {
+          showToast("Erro ao salvar no navegador.");
+        }
+      }
+
+      const rtaCanvas = document.getElementById("rtaCanvas");
+      const rtaCtx = rtaCanvas.getContext("2d");
+      const freqBuf = new Uint8Array(128);
+      const timeBuf = new Uint8Array(128);
+
+      function getRmsLevel(analyser) {
+        if (!analyser) return 0;
+        analyser.getByteTimeDomainData(timeBuf);
+        let sum = 0;
+        for (let i = 0; i < timeBuf.length; i++) {
+          const n = (timeBuf[i] - 128) / 128;
+          sum += n * n;
+        }
+        return Math.min(1, Math.sqrt(sum / timeBuf.length) * 3.1);
+      }
+
+      function drawRta() {
+        const rect = rtaCanvas.parentElement.getBoundingClientRect();
+        if (rtaCanvas.width !== rect.width || rtaCanvas.height !== rect.height) {
+          rtaCanvas.width = rect.width; rtaCanvas.height = rect.height;
+        }
+        const W = rtaCanvas.width, H = rtaCanvas.height;
+        rtaCtx.fillStyle = "#06080c"; rtaCtx.fillRect(0, 0, W, H);
+        rtaCtx.strokeStyle = "rgba(80,105,145,0.2)"; rtaCtx.lineWidth = 1;
+        for (let y = 0; y <= 4; y++) { rtaCtx.beginPath(); rtaCtx.moveTo(0, (H/4)*y); rtaCtx.lineTo(W, (H/4)*y); rtaCtx.stroke(); }
+        for (let x = 0; x <= 8; x++) { rtaCtx.beginPath(); rtaCtx.moveTo((W/8)*x, 0); rtaCtx.lineTo((W/8)*x, H); rtaCtx.stroke(); }
+
+        const activeAna = nodes.masterAnalyser ? (state.rtaSource === "ch1" ? nodes.ch1.analyser : (state.rtaSource === "ch2" ? nodes.ch2.analyser : nodes.masterAnalyser)) : null;
+        const bars = 48, barW = (W / bars) - 2;
+        const grad = rtaCtx.createLinearGradient(0, H, 0, 0);
+        grad.addColorStop(0.0, "#00e5ff"); grad.addColorStop(0.35, "#00e676"); grad.addColorStop(0.65, "#ffd600"); grad.addColorStop(0.85, "#ff6d00"); grad.addColorStop(1.0, "#ff2a85");
+
+        if (activeAna) activeAna.getByteFrequencyData(freqBuf);
+        else for (let i = 0; i < bars; i++) freqBuf[i] = 10 + Math.sin(Date.now() * 0.002 + i * 0.35) * 6;
+
+        rtaCtx.fillStyle = grad;
+        for (let i = 0; i < bars; i++) {
+          const idx = Math.floor(Math.pow(i / bars, 1.4) * 90);
+          const bh = ((freqBuf[idx] || 0) / 255) * (H - 8);
+          rtaCtx.fillRect(i * (barW + 2) + 1, H - bh, barW, bh);
+        }
+
+        rtaCtx.save();
+        rtaCtx.strokeStyle = state.rtaSource === "ch1" ? "#00e5ff" : (state.rtaSource === "ch2" ? "#ff9d00" : "#e07aff");
+        rtaCtx.lineWidth = 2.5; rtaCtx.shadowBlur = 8; rtaCtx.shadowColor = rtaCtx.strokeStyle;
+        rtaCtx.beginPath();
+        for (let i = 0; i < GEQ_FREQS.length; i++) {
+          const x = ((i + 0.5) / GEQ_FREQS.length) * W;
+          const db = state.rtaSource === "master" ? state.geq[i] : (i < 2 ? state[state.rtaSource].low : (i < 4 ? state[state.rtaSource].lomid : (i < 6 ? state[state.rtaSource].himid : state[state.rtaSource].high)));
+          const y = H / 2 - (db / 14) * (H / 2 - 12);
+          if (i === 0) rtaCtx.moveTo(x, y); else rtaCtx.lineTo(x, y);
+        }
+        rtaCtx.stroke(); rtaCtx.restore();
+
+        if (nodes.ch1) {
+          updateVu("vu-ch1", getRmsLevel(nodes.ch1.analyser));
+          updateVu("vu-ch2", getRmsLevel(nodes.ch2.analyser));
+          updateVu("vu-master-l", getRmsLevel(nodes.masterAnaL));
+          updateVu("vu-master-r", getRmsLevel(nodes.masterAnaR));
+          document.getElementById("comp-led-ch1").classList.toggle("lit", nodes.ch1.comp.reduction < -1.5);
+          document.getElementById("comp-led-ch2").classList.toggle("lit", nodes.ch2.comp.reduction < -1.5);
+          document.getElementById("limiter-led").classList.toggle("lit", nodes.limiter.reduction < -0.5);
+        } else {
+          ["vu-ch1", "vu-ch2", "vu-master-l", "vu-master-r"].forEach(id => updateVu(id, 0));
+        }
+        requestAnimationFrame(drawRta);
+      }
+
+      // INIT
+      buildKnobs("ch1"); buildKnobs("ch2"); buildGeq();
+      ["vu-ch1", "vu-ch2", "vu-master-l", "vu-master-r"].forEach(buildVu);
+      ["ch1", "ch2", "master"].forEach(setupFader);
+      ["ch1", "ch2"].forEach(ch => document.getElementById(`hpf-${ch}`).classList.toggle("active", state[ch].hpf));
+      syncPresetButtons();
+
+      document.getElementById("btnPower").addEventListener("click", () => state.audioOn ? stopAudio() : startAudio(false));
+      document.getElementById("btnFullscreen").addEventListener("click", () => !document.fullscreenElement ? document.documentElement.requestFullscreen().catch(() => {}) : document.exitFullscreen().catch(() => {}));
+      document.querySelectorAll(".rta-tab").forEach(tab => tab.addEventListener("click", () => {
+        document.querySelectorAll(".rta-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active"); state.rtaSource = tab.dataset.src;
+      }));
+
+      ["ch1", "ch2"].forEach(ch => {
+        document.getElementById(`hpf-${ch}`).addEventListener("click", (e) => {
+          state[ch].hpf = !state[ch].hpf; e.currentTarget.classList.toggle("active", state[ch].hpf); applyHpf(ch); autoSave();
+        });
+        document.getElementById(`mute-${ch}`).addEventListener("click", (e) => {
+          state[ch].mute = !state[ch].mute; e.currentTarget.classList.toggle("active", state[ch].mute); applyRoutingGains();
+        });
+        document.getElementById(`solo-${ch}`).addEventListener("click", (e) => {
+          state[ch].solo = !state[ch].solo; e.currentTarget.classList.toggle("active", state[ch].solo); applyRoutingGains();
+        });
+      });
+
+      document.getElementById("mute-master").addEventListener("click", (e) => {
+        state.master.mute = !state.master.mute; e.currentTarget.classList.toggle("active", state.master.mute); applyRoutingGains();
+      });
+
+      document.getElementById("btnResetGeq").addEventListener("click", () => {
+        state.geq.fill(0);
+        GEQ_FREQS.forEach((_, i) => { updateGeqVisual(i); if (nodes.geq && nodes.geq[i]) nodes.geq[i].gain.setTargetAtTime(0, ctx.currentTime, 0.02); });
+        autoSave();
+      });
+
+      document.querySelectorAll(".btn-preset").forEach(btn => btn.addEventListener("click", () => loadPreset(btn.dataset.preset)));
+      document.getElementById("btnSavePreset").addEventListener("click", saveCurrentToActivePreset);
+      document.getElementById("btnRestoreFactory").addEventListener("click", () => {
+        presets = clone(FACTORY_PRESETS);
+        localStorage.removeItem(STORAGE_KEY_PRESETS);
+        loadPreset(state.activePreset);
+        showToast("Presets restaurados para fábrica!");
+      });
+
+      const modal = document.getElementById("helpModal");
+      document.getElementById("btnHelp").addEventListener("click", () => modal.classList.add("open"));
+      document.getElementById("btnCloseHelp").addEventListener("click", () => modal.classList.remove("open"));
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+      // Tenta auto-iniciar o áudio se a permissão de microfone já estiver salva no navegador
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: "microphone" }).then(res => {
+          if (res.state === "granted") startAudio(true);
+        }).catch(() => {});
+      }
+
+      requestAnimationFrame(drawRta);
+    })();
+  </script>
+</body>
+</html>
